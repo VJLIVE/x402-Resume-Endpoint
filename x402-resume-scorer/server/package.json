@@ -1,0 +1,29 @@
+{
+  "name": "x402-resume-scorer-server",
+  "version": "1.0.0",
+  "description": "AI Resume-to-Role Match Scorer powered by Algorand x402 and Groq",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts",
+    "dev": "tsx watch index.ts"
+  },
+  "packageManager": "pnpm@10.6.4",
+  "dependencies": {
+    "@hono/node-server": "^1.11.0",
+    "@x402/avm": "^2.11.0",
+    "@x402/core": "^2.11.0",
+    "@x402/hono": "^2.11.0",
+    "groq-sdk": "^0.7.0",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.8.0",
+    "dotenv": "^16.4.5",
+    "hono": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/pdf-parse": "^1.1.4",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

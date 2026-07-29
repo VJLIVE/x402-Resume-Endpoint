@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Scorer — Powered by x402 & Groq</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎯</span>
+        <span class="logo-text">ResumeScore<span class="logo-accent">AI</span></span>
+      </div>
+      <div class="badges">
+        <span class="badge badge--algo">Algorand TestNet</span>
+        <span class="badge badge--groq">Groq AI</span>
+        <span class="badge badge--x402">x402 Protected</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1 class="hero-title">AI-Powered ATS Resume Scorer</h1>
+      <p class="hero-sub">
+        Upload your resume, paste a job description, and get an instant ATS analysis
+        — securely paid via <strong>$0.01 USDC</strong> on Algorand TestNet.
+      </p>
+    </section>
+
+    <!-- Payment flow indicator -->
+    <div class="flow-steps" id="flowSteps">
+      <div class="step step--active" id="step1">
+        <span class="step-num">1</span><span class="step-label">Upload</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="step2">
+        <span class="step-num">2</span><span class="step-label">Analyze</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="step3">
+        <span class="step-num">3</span><span class="step-label">402 Payment</span>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="step4">
+        <span class="step-num">4</span><span class="step-label">Results</span>
+      </div>
+    </div>
+
+    <!-- Input form -->
+    <div class="card" id="inputCard">
+      <div class="form-grid">
+        <div class="form-col">
+          <label class="form-label" for="resumeFile">
+            📄 Resume <span class="hint">(PDF, DOCX, or plain text)</span>
+          </label>
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" class="file-input" />
+            <div class="upload-placeholder" id="uploadPlaceholder">
+              <span class="upload-icon">⬆️</span>
+              <span>Drag & drop or <u>click to browse</u></span>
+              <span class="upload-formats">PDF · DOCX · TXT</span>
+            </div>
+            <div class="upload-preview hidden" id="uploadPreview">
+              <span class="upload-icon">📄</span>
+              <span id="uploadFileName"></span>
+              <button class="btn-clear" id="clearFile">✕</button>
+            </div>
+          </div>
+          <p class="form-label" style="margin-top:1rem">Or paste resume text:</p>
+          <textarea
+            id="resumeText"
+            class="textarea"
+            placeholder="Paste your resume content here..."
+            rows="8"
+          ></textarea>
+        </div>
+
+        <div class="form-col">
+          <label class="form-label" for="jobDesc">
+            💼 Job Description
+          </label>
+          <textarea
+            id="jobDesc"
+            class="textarea textarea--tall"
+            placeholder="Paste the full job description here..."
+            rows="16"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Server URL field (for demo) -->
+      <div class="server-row">
+        <label class="form-label" for="serverUrl">Server URL</label>
+        <input
+          type="text"
+          id="serverUrl"
+          class="input-text"
+          value="http://localhost:3000"
+          placeholder="http://localhost:3000"
+        />
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn--primary" id="analyzeBtn">
+          <span id="btnText">🔍 Analyze Resume</span>
+          <span id="btnSpinner" class="hidden spinner"></span>
+        </button>
+        <p class="payment-note">
+          💳 $0.01 USDC via Algorand TestNet · Powered by Groq AI
+        </p>
+      </div>
+    </div>
+
+    <!-- Status / error messages -->
+    <div class="status-box hidden" id="statusBox">
+      <span id="statusIcon"></span>
+      <span id="statusText"></span>
+    </div>
+
+    <!-- Results panel -->
+    <div class="results hidden" id="resultsPanel">
+      <h2 class="results-title">ATS Analysis Results</h2>
+
+      <!-- Score hero -->
+      <div class="score-hero">
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle cx="60" cy="60" r="50" class="ring-bg" />
+            <circle cx="60" cy="60" r="50" class="ring-fill" id="ringFill" />
+          </svg>
+          <div class="score-value" id="scoreValue">--</div>
+          <div class="score-label">Match Score</div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-label">Recommendation</div>
+            <div class="meta-value" id="recommendation">--</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Interview Probability</div>
+            <div class="meta-value" id="interviewProb">--</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Experience Fit</div>
+            <div class="meta-value" id="experienceFit">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="card result-card">
+        <h3 class="result-section-title">📝 ATS Summary</h3>
+        <p id="summary" class="summary-text"></p>
+      </div>
+
+      <!-- Skills -->
+      <div class="skills-grid">
+        <div class="card result-card">
+          <h3 class="result-section-title">✅ Matched Skills</h3>
+          <div id="matchedSkills" class="skill-list"></div>
+        </div>
+        <div class="card result-card">
+          <h3 class="result-section-title">❌ Missing Skills</h3>
+          <div id="missingSkills" class="skill-list"></div>
+        </div>
+      </div>
+
+      <!-- Soft skills -->
+      <div class="card result-card">
+        <h3 class="result-section-title">🤝 Soft Skills Demonstrated</h3>
+        <div id="softSkills" class="skill-list"></div>
+      </div>
+
+      <!-- Interview probability bar -->
+      <div class="card result-card">
+        <h3 class="result-section-title">📊 Interview Probability</h3>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div class="progress-fill" id="probFill"></div>
+          </div>
+          <span class="progress-label" id="probLabel"></span>
+        </div>
+      </div>
+
+      <!-- Improvements -->
+      <div class="card result-card">
+        <h3 class="result-section-title">💡 Improvement Suggestions</h3>
+        <ul id="improvements" class="improvement-list"></ul>
+      </div>
+
+      <button class="btn btn--secondary" id="resetBtn">← Analyze Another</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Built with
+      <a href="https://x402.org" target="_blank" rel="noopener">x402</a> ·
+      <a href="https://algorand.co" target="_blank" rel="noopener">Algorand</a> ·
+      <a href="https://groq.com" target="_blank" rel="noopener">Groq</a>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
