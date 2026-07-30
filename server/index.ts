@@ -18,8 +18,15 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
-import { ALGORAND_TESTNET_CAIP2, USDC_TESTNET_ASA_ID } from "@x402/avm";
+import { USDC_TESTNET_ASA_ID } from "@x402/avm";
 import { analyzeRoute } from "./routes/analyze.js";
+
+config();
+
+// The facilitator advertises this exact network string for Algorand TestNet.
+// The @x402/avm constant ALGORAND_TESTNET_CAIP2 is a truncated variant that
+// does not match — use the full base64 genesis hash instead.
+const ALGORAND_TESTNET_NETWORK = "algorand:SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI=";
 
 config();
 
@@ -49,7 +56,7 @@ const port = Number(process.env.PORT ?? 3000);
 const facilitatorClient = new HTTPFacilitatorClient({ url: facilitatorUrl });
 
 const resourceServer = new x402ResourceServer(facilitatorClient)
-    .register(ALGORAND_TESTNET_CAIP2, new ExactAvmScheme());
+    .register(ALGORAND_TESTNET_NETWORK, new ExactAvmScheme());
 
 // ── Hono app ──────────────────────────────────────────────────────────────────
 
@@ -76,7 +83,7 @@ app.use(
                     {
                         scheme: "exact",
                         price: "$0.50",
-                        network: ALGORAND_TESTNET_CAIP2,
+                        network: ALGORAND_TESTNET_NETWORK,
                         payTo: avmAddress,
                         extra: { asset: USDC_TESTNET_ASA_ID },
                     },
