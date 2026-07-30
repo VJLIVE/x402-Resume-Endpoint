@@ -14,12 +14,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
-import { toClientAvmSigner, ExactAvmScheme, ALGORAND_TESTNET_CAIP2 } from "@x402/avm";
+import { toClientAvmSigner, ExactAvmScheme } from "@x402/avm";
 import {
     ed25519SigningKeyFromWrappedSecret,
     type WrappedEd25519Seed,
 } from "@algorandfoundation/algokit-utils/crypto";
 import { seedFromMnemonic } from "@algorandfoundation/algokit-utils/algo25";
+
+// Wildcard network pattern — matches any algorand: network string regardless of
+// whether the server sends the short or full-length genesis hash.
+const ALGORAND_NETWORK_WILDCARD = "algorand:*";
 
 // ── Build x402 client (once per cold start) ───────────────────────────────────
 
@@ -47,7 +51,8 @@ async function getPaymentFetch() {
     const avmSigner = toClientAvmSigner(secretKey);
 
     const client = new x402Client();
-    client.register(ALGORAND_TESTNET_CAIP2, new ExactAvmScheme(avmSigner));
+    // Register with wildcard to match any Algorand network string the server sends
+    client.register(ALGORAND_NETWORK_WILDCARD, new ExactAvmScheme(avmSigner));
 
     cachedFetch = wrapFetchWithPayment(fetch, client);
     cachedWalletAddress = avmSigner.address;
