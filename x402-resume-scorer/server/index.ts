@@ -75,7 +75,7 @@ app.use(
                 accepts: [
                     {
                         scheme: "exact",
-                        price: "$0.01",
+                        price: "$0.50",
                         network: ALGORAND_TESTNET_CAIP2,
                         payTo: avmAddress,
                         extra: { asset: USDC_TESTNET_ASA_ID },
@@ -101,7 +101,7 @@ app.get("/health", (c) => {
         service: "x402-resume-scorer",
         paymentNetwork: "Algorand TestNet",
         paymentToken: "USDC",
-        pricePerAnalysis: "$0.01",
+        pricePerAnalysis: "$0.50",
     });
 });
 
@@ -114,7 +114,7 @@ serve(
     },
     () => {
         console.log(`\n🚀 x402 Resume Scorer running at http://localhost:${port}`);
-        console.log(`\n  POST /analyze   ($0.01 USDC) — AI resume-to-role ATS analysis`);
+        console.log(`\n  POST /analyze   ($0.50 USDC) — AI resume-to-role ATS analysis`);
         console.log(`  GET  /health    (free)        — Health check`);
         console.log(`\n  Payment network : Algorand TestNet`);
         console.log(`  Facilitator     : ${facilitatorUrl}`);
